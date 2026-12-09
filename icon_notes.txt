@@ -1,0 +1,2 @@
+Message, Charge, Lock, Music Note (for sound modes) - https://fonts.google.com/icons?icon.set=Material+Icons (filled type)
+Almost all (excluding signal, battery, roam, network types and data types) are modifications of icons from Carbon Design System (https://github.com/carbon-design-system/)
