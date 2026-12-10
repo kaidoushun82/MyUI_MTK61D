@@ -1,8 +1,11 @@
 # 01 - Status Bar
 
 <div align="center">
+	<img src="images/statusbar_old_to_new.png"/>
+	<br>
 	<img src="images/icon_sets_for_statusbar_3x.png"/>
-	<sub><br>Subset of status icons, shown at 3x scale: signal (single SIM), BT, alarm, audio play, headphone, locked, SMS, battery, signal (dual SIM), call (in-call, hold, missed), sound mode (ring, vib, silent), USB connect, voicemail</sub>
+	<br>
+	<sub>Subset of status icons, shown at 3x scale: signal (single SIM), BT, alarm, audio play, headphone, locked, SMS, battery, signal (dual SIM), call (in-call, hold, missed), sound mode (ring, vib, silent), USB connect, voicemail</sub>
 </div>
 
 ## Date of works:
@@ -124,6 +127,15 @@ A number in the bottom right corner shows the line (1 or 2).
 
 ## To be done
 
-* ~~Integrate to Status_Icon_Bar.res~~
-* ~~Test in MMI~~
-* Add flashing battery icon effects for charge level 0
+* ~~Integrate to Status_Icon_Bar.res~~ -> Integrated in Status_Icon_Bar.res, please see [patch 1](../patches/0001-code-add-for-MMI-modify-statusbar.patch)
+* ~~Test in MMI~~ -> Needs to adjust the status bar height to reflect new size, please see [patch 1](../patches/0001-code-add-for-MMI-modify-statusbar.patch)
+* ~~Add flashing battery icon effects for charge level 0~~ -> Please see [patch 2](../patches/0002-patch-for-status-bar-icon-bugs-added-battery-blinking.patch)
+
+## Bugs discovered
+* If both SIM1 and SIM2 removed, only SIM2 showing no SIM icon. Additionally, the icons show based on number of SIMs inserted (only 0 will show either SIM is not inserted) -> Please see [patch 2](../patches/0002-patch-for-status-bar-icon-bugs-added-battery-blinking.patch), the new condition is checking if card inserted instead of count
+
+<div align="center">
+	<img src="images/status_bar_fixes_demo.gif"/>
+	<br>
+	<sub>Bug batch and blinking effect demonstration for new set</sub>
+</div>

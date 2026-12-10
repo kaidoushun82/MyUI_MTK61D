@@ -1,0 +1,139 @@
+diff --git a/plutommi/Framework/GUI/GUI_SRC/wgui_status_icon_bar.c b/plutommi/Framework/GUI/GUI_SRC/wgui_status_icon_bar.c
+index 638d270c..7abee5f8 100644
+--- a/plutommi/Framework/GUI/GUI_SRC/wgui_status_icon_bar.c
++++ b/plutommi/Framework/GUI/GUI_SRC/wgui_status_icon_bar.c
+@@ -1551,11 +1551,13 @@ static const wgui_status_icon_bar_icon_image_map_struct wgui_status_icon_bar_ico
+ /* The array of status icon and image map */
+ static const wgui_status_icon_bar_icon_image_map_struct wgui_status_icon_bar_icon_image_maps[MAX_STATUS_ICONS]=
+ {
+-#if (MMI_MAX_SIM_NUM >= 2) && !defined(__MMI_STATUS_ICON_BAR_SLIM__)
++//<- 20261210 fix issue with no sim on sim1 shown wrong as no signal
++#if (MMI_MAX_SIM_NUM >= 2)
+     {STATUS_ICON_SIGNAL_STRENGTH, IMG_SI_MASTER_SIGNAL_CLOSED, GUI_STATUS_ICON_BAR_ICON_NO_GROUP},
+-#else  //(MMI_MAX_SIM_NUM >= 2) && !defined(__MMI_STATUS_ICON_BAR_SLIM__)
++#else  //(MMI_MAX_SIM_NUM >= 2)
+     {STATUS_ICON_SIGNAL_STRENGTH, IMG_SI_SIGNAL_STRENGTH, GUI_STATUS_ICON_BAR_ICON_NO_GROUP},
+-#endif  //(MMI_MAX_SIM_NUM >= 2) && !defined(__MMI_STATUS_ICON_BAR_SLIM__)
++#endif  //(MMI_MAX_SIM_NUM >= 2)
++//->
+ 
+     {STATUS_ICON_BATTERY_STRENGTH, IMG_SI_BATTERY_STRENGTH, GUI_STATUS_ICON_BAR_ICON_NO_GROUP},
+ 
+diff --git a/plutommi/mmi/MiscFramework/MiscFrameworkSrc/PwronCharger.c b/plutommi/mmi/MiscFramework/MiscFrameworkSrc/PwronCharger.c
+index bc3c6e87..f4e54960 100644
+--- a/plutommi/mmi/MiscFramework/MiscFrameworkSrc/PwronCharger.c
++++ b/plutommi/mmi/MiscFramework/MiscFrameworkSrc/PwronCharger.c
+@@ -1611,11 +1611,29 @@ void BatteryStatusIndication(U8 battery_voltage)
+     /*----------------------------------------------------------------*/
+     /* Code Body                                                      */
+     /*----------------------------------------------------------------*/
++//<- 20261210 blink on the battery icon when low
++#ifdef __KSP_MYUI_STATUSBAR__
++    MMI_PRINT(MOD_MMI, TRACE_GROUP_8, "kaidoushun -> BatteryStatusIndication -> reseting");
++    wgui_status_icon_bar_reset_icon_display(STATUS_ICON_BATTERY_STRENGTH);
++    wgui_status_icon_bar_show_icon(STATUS_ICON_BATTERY_STRENGTH);
++#endif
++//->
++
+     switch (battery_voltage)
+     {
+         case BATTERY_LOW_POWEROFF:      /* pass */
+         case BATTERY_LOW_TX_PROHIBIT:   /* pass */
+         case BATTERY_LOW_WARNING:       /* pass */
++//<- 20261210 blink on the battery icon when low
++#ifdef __KSP_MYUI_STATUSBAR__
++        {
++            MMI_PRINT(MOD_MMI, TRACE_GROUP_8, "kaidoushun -> BatteryStatusIndication -> LOW (%d)", battery_voltage);
++            battery_grid_percentage = 0;
++            wgui_status_icon_bar_blink_icon(STATUS_ICON_BATTERY_STRENGTH);
++            break;
++        }
++#endif
++//->
+         case BATTERY_LEVEL_0:
+         {
+             MMI_TRACE(MMI_COMMON_TRC_G8_DEV, TRC_MMI_GPIO_PMIC_LOW_BATTERY_WARNING, battery_voltage);
+diff --git a/plutommi/mmi/NwInfo/NwInfoSrc/NwInfoSignal.c b/plutommi/mmi/NwInfo/NwInfoSrc/NwInfoSignal.c
+index 5110c01c..1ce0451f 100644
+--- a/plutommi/mmi/NwInfo/NwInfoSrc/NwInfoSignal.c
++++ b/plutommi/mmi/NwInfo/NwInfoSrc/NwInfoSignal.c
+@@ -537,6 +537,70 @@ void mmi_nw_info_signal_set_image(mmi_sim_enum sim, S32 n_inserted)
+     mmi_nw_info_signal_get_icon_id(sim, &mainlcd_icon_id, &sublcd_icon_id);
+     mmi_nw_info_signal_get_image_id(sim, n_inserted, &image);
+ 
++//<- 20261210 fix issue with no sim on sim1 shown wrong as no signal
++#ifdef __KSP_MYUI_STATUSBAR__
++	if (!srv_sim_ctrl_is_inserted(sim))
++	{
++        U16 image_id = image.mainlcd_closed;
++        #ifdef __MMI_SUBLCD__
++        U16 sub_image_id = image.sublcd_closed;
++        #endif
++	    mmi_nw_info_signal_change_image(mainlcd_icon_id, image_id);
++    #ifdef __MMI_SUBLCD__
++        mmi_nw_info_signal_change_image(sublcd_icon_id, sub_image_id);
++    #endif
++	}
++    else
++    {
++        srv_mode_switch_type_enum mode;
++    
++        mode = srv_mode_switch_get_current_mode();
++        if (mode & sim)
++        {
++        #ifdef __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
++            if (!srv_cphs_is_service_available(SRV_CPHS_GROUP_CPHS_TELESERVICES, SRV_CPHS_SERVICE_ALS, sim))
++            {
++                /* Line is not supported, identified by EF_CSP */
++                mmi_nw_info_signal_change_image(mainlcd_icon_id, image.mainlcd_normal);
++            }
++            else
++            {
++                srv_callset_line_id_enum line_id = srv_callset_line_switch_get_id(sim);
++            
++                if (line_id == SRV_CALLSET_LINE1 && image.mainlcd_line_1 != 0)
++                {
++                    mmi_nw_info_signal_change_image(mainlcd_icon_id, image.mainlcd_line_1);
++                }
++                else if (line_id == SRV_CALLSET_LINE2 && image.mainlcd_line_2 != 0)
++                {
++                    mmi_nw_info_signal_change_image(mainlcd_icon_id, image.mainlcd_line_2);
++                }
++                else
++                {
++                    mmi_nw_info_signal_change_image(mainlcd_icon_id, image.mainlcd_normal);
++                }
++            }
++        #else /* __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__ */
++        
++            mmi_nw_info_signal_change_image(mainlcd_icon_id, image.mainlcd_normal);
++            
++        #endif
++        
++        #ifdef __MMI_SUBLCD__
++            mmi_nw_info_signal_change_image(sublcd_icon_id, image.sublcd_normal);
++        #endif
++        }
++    #ifndef __OP02__ /* OP02: Show closed icon only if SIM is not inserted */
++        else /* Mode is not enabled */
++        {
++            mmi_nw_info_signal_change_image(mainlcd_icon_id, image.mainlcd_closed);
++        #ifdef __MMI_SUBLCD__
++            mmi_nw_info_signal_change_image(sublcd_icon_id, image.sublcd_closed);
++        #endif
++        }
++    #endif /* __OP02__ */
++    }
++#else
+     if (n_inserted == 0)
+     {
+         U16 image_id = image.mainlcd_normal;
+@@ -606,6 +670,8 @@ void mmi_nw_info_signal_set_image(mmi_sim_enum sim, S32 n_inserted)
+         }
+     #endif /* __OP02__ */
+     }
++#endif
++//->
+ }
+ 
+ 
