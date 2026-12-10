@@ -120,7 +120,7 @@ A number in the bottom right corner shows the line (1 or 2).
 
 * SVG to PNG with desired effects: Rendered icons in SVG are then exported to PNG with desired effects: crop -> gradient-like effect in RGB channels -> resize to 22px height -> crop horizontally -> add stroke of 1px in 1bpp style.
 
-* Adding line and SIM card sub-icons to status icons: For dual SIM projects, sub-icons for distinguishing need to be overlayed. In that case, [a second Python script](scripts/overlay_sim_to_icons.py) is used with params: ''\<in folder\> \<out folder\> \<sub icons\> \<category\> \<number\>''. This involved human work for renames.
+* Adding line and SIM card sub-icons to status icons: For dual SIM projects, sub-icons for distinguishing need to be overlayed. In that case, [a second Python script](scripts/overlay_sim_to_icons.py) is used with params: \<in folder\> \<out folder\> \<sub icons\> \<category\> \<number\>. This involved human work for renames.
 
 ## To be done
 
