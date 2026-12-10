@@ -22,7 +22,7 @@ Status bar icons in MyUI, as rendered in [`status_rendered/`](../status_rendered
 | Frames | Name | Meaning |
 |---|---|---|
 | ![0](../status_rendered/signal/SI_SIG/0.png) ![1](../status_rendered/signal/SI_SIG/1.png) ![2](../status_rendered/signal/SI_SIG/2.png) ![3](../status_rendered/signal/SI_SIG/3.png) ![4](../status_rendered/signal/SI_SIG/4.png) | `SI_SIG` | Signal strength, levels 0 to 4. Level 0 is blank. |
-| ![SI_SIG_CLOSE](../status_rendered/SI_SIG_CLOSE.png) | `SI_SIG_CLOSE` | No signal |
+| ![SI_SIG_CLOSE](../status_rendered/SI_SIG_CLOSE.png) | `SI_SIG_CLOSE` | No SIM |
 | ![0](../status_rendered/battery/SI_BAT/0.png) ![1](../status_rendered/battery/SI_BAT/1.png) ![2](../status_rendered/battery/SI_BAT/2.png) ![3](../status_rendered/battery/SI_BAT/3.png) | `SI_BAT` | Battery level, 0 to 3 |
  
 ### Network and data
