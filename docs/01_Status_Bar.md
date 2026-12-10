@@ -2,6 +2,7 @@
 
 <div align="center">
 	<img src="images/icon_sets_for_statusbar_3x.png"/>
+	
 	<sub>Subset of status icons, shown at 3x scale: signal (single SIM), BT, alarm, audio play, headphone, locked, SMS, battery, signal (dual SIM), call (in-call, hold, missed), sound mode (ring, vib, silent), USB connect, voicemail</sub>
 </div>
 
