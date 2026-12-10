@@ -2,8 +2,7 @@
 
 <div align="center">
 	<img src="images/icon_sets_for_statusbar_3x.png"/>
-	
-	<sub>Subset of status icons, shown at 3x scale: signal (single SIM), BT, alarm, audio play, headphone, locked, SMS, battery, signal (dual SIM), call (in-call, hold, missed), sound mode (ring, vib, silent), USB connect, voicemail</sub>
+	<sub><br>Subset of status icons, shown at 3x scale: signal (single SIM), BT, alarm, audio play, headphone, locked, SMS, battery, signal (dual SIM), call (in-call, hold, missed), sound mode (ring, vib, silent), USB connect, voicemail</sub>
 </div>
 
 ## Date of works:
@@ -108,10 +107,10 @@ A number in the bottom right corner shows the line (1 or 2).
 | Circuit switched data | ![SI_CSD1](../status_rendered/DualSIM/CSD/SI_CSD1.png) | ![SI_CSD2](../status_rendered/DualSIM/CSD/SI_CSD2.png) |
 | GPRS available | ![SI_GPRS_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_GPRS_SIM1.png) | ![SI_GPRS_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_GPRS_SIM2.png) |
 | GPRS connected | ![SI_GPRSC_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_GPRSC_SIM1.png) | ![SI_GPRSC_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_GPRSC_SIM2.png) |
-| EDGE available | ![SI_EDGE_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_EDGE_SIM1.png) | ![SI_EDGE_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_EDGE_SIM2.png) |
-| EDGE connected | ![SI_EDGEC_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_EDGEC_SIM1.png) | ![SI_EDGEC_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_EDGEC_SIM2.png) |
-| HSPA available | ![SI_HSPA_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_HSPA_SIM1.png) | ![SI_HSPA_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_HSPA_SIM2.png) |
-| HSPA connected | ![SI_HSPAC_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_HSPAC_SIM1.png) | ![SI_HSPAC_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_HSPAC_SIM2.png) |
+| EDGE available (no use) | ![SI_EDGE_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_EDGE_SIM1.png) | ![SI_EDGE_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_EDGE_SIM2.png) |
+| EDGE connected (no use) | ![SI_EDGEC_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_EDGEC_SIM1.png) | ![SI_EDGEC_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_EDGEC_SIM2.png) |
+| HSPA available (no use) | ![SI_HSPA_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_HSPA_SIM1.png) | ![SI_HSPA_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_HSPA_SIM2.png) |
+| HSPA connected (no use) | ![SI_HSPAC_SIM1](../status_rendered/DualSIM/GPRS/Master/SI_HSPAC_SIM1.png) | ![SI_HSPAC_SIM2](../status_rendered/DualSIM/GPRS/Master/SI_HSPAC_SIM2.png) |
 
 ## Steps done
 
