@@ -1,0 +1,1406 @@
+diff --git a/make/KAIDOU61D_11C_GS211_GPRS.mak b/make/KAIDOU61D_11C_GS211_GPRS.mak
+index 99fcdf62..af46fdc2 100644
+--- a/make/KAIDOU61D_11C_GS211_GPRS.mak
++++ b/make/KAIDOU61D_11C_GS211_GPRS.mak
+@@ -33,6 +33,14 @@
+ #
+ # *************************************************************************
+ 
++# ========================= KSP ==========================
++
++KSP_MY_UI = TRUE
++
++KSP_MY_UI_STATUSBAR = TRUE        #20261210
++
++# ========================= KSP ==========================
++
+ # Generated at 2014-07-14 21:14:56
+ # ------------------------------ ARM
+ 
+diff --git a/make/Option.mak b/make/Option.mak
+index 3b6865e4..598f7545 100644
+--- a/make/Option.mak
++++ b/make/Option.mak
+@@ -12903,3 +12903,20 @@ ifeq ($(strip $(CUSTOM_RELEASE)),TRUE)
+     RELEASE_LEVEL = SUB_RELEASE
+   endif
+ endif
++
++#20261210
++ifdef KSP_MY_UI
++  ifeq ($(strip $(KSP_MY_UI)), TRUE)
++    COM_DEFS += __KSP_MYUI__
++    $(warning MyUI build is enabled)
++    ifdef KSP_MY_UI_STATUSBAR
++      ifeq ($(strip $(KSP_MY_UI_STATUSBAR)), TRUE)
++        COM_DEFS += __KSP_MYUI_STATUSBAR__
++      endif
++    endif
++    $(warning ===========================================================)
++    $(warning KSP_MY_UI_STATUSBAR: $(strip $(KSP_MY_UI_STATUSBAR)))
++    $(warning ===========================================================)
++  endif
++endif
++#20261210
+\ No newline at end of file
+diff --git a/plutommi/Framework/GUI/GUI_INC/gui_switch.h b/plutommi/Framework/GUI/GUI_INC/gui_switch.h
+index db9e2dc8..380fb0bb 100644
+--- a/plutommi/Framework/GUI/GUI_INC/gui_switch.h
++++ b/plutommi/Framework/GUI/GUI_INC/gui_switch.h
+@@ -2277,6 +2277,10 @@
+     #ifdef __MMI_STATUS_ICONBAR_COSMOS_STYLE__
+     /* height of status icon bar */
+     #define CFG_UI_STATUS_BAR_HEIGHT                       (24)
++// 20261210
++    #elif defined __KSP_MYUI_STATUSBAR__
++    #define CFG_UI_STATUS_BAR_HEIGHT                       (24)  
++// 20261210
+     #elif defined __MMI_FTE_SUPPORT__
+     /* height of status icon bar */
+     #define CFG_UI_STATUS_BAR_HEIGHT                       (20)
+diff --git a/plutommi/Framework/GUI/GUI_Res/Status_icon_bar.res b/plutommi/Framework/GUI/GUI_Res/Status_icon_bar.res
+index 8d215534..5107ef41 100644
+--- a/plutommi/Framework/GUI/GUI_Res/Status_icon_bar.res
++++ b/plutommi/Framework/GUI/GUI_Res/Status_icon_bar.res
+@@ -31,6 +31,13 @@
+ #endif
+ #endif
+ 
++// 20261210
++#if (defined(__KSP_MYUI_STATUSBAR__))
++    #define STATUS_ICON_FULL_PATH "\\\\MainLCD_MyUI\\\\StatusBar"
++#else
++    #define STATUS_ICON_FULL_PATH "\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH
++#endif
++// 20261210
+ 
+ /* Need this line to tell parser that XML start, must after all #include. */
+ <?xml version="1.0" encoding="UTF-8"?>
+@@ -58,7 +65,7 @@
+ #endif  //VAPP_CUSTOM_SIGNAL
+ 
+ #ifdef __MMI_MAINLCD_128X64__
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\signal\\\\SI_SIG"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\signal\\\\SI_SIG"</IMAGE>;
+ #else  //__MMI_MAINLCD_128X64__
+     <IMAGE id = "IMG_SI_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\signal\\\\sim"</IMAGE>;
+ #endif  //__MMI_MAINLCD_128X64__
+@@ -83,8 +90,8 @@
+ 
+ #ifdef __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__    
+ #ifdef __MMI_MAINLCD_128X64__
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\signal\\\\SI_SIG_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\signal\\\\SI_SIG_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\signal\\\\SI_SIG_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\signal\\\\SI_SIG_L2"</IMAGE>;
+ #else  //__MMI_MAINLCD_128X64__
+     <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\signal\\\\sim"</IMAGE>;
+     <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\signal\\\\sim"</IMAGE>;
+@@ -95,7 +102,7 @@
+ #endif  //__MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ 
+ #ifdef __MMI_MAINLCD_128X64__
+-    <IMAGE id = "IMG_SI_BATTERY_STRENGTH" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\battery\\\\SI_BAT"</IMAGE>;
++    <IMAGE id = "IMG_SI_BATTERY_STRENGTH" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\battery\\\\SI_BAT"</IMAGE>;
+ #else  //__MMI_MAINLCD_128X64__
+     <IMAGE id = "IMG_SI_BATTERY_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\battery\\\\default"</IMAGE>;
+ #endif  //__MMI_MAINLCD_128X64__
+@@ -117,20 +124,20 @@
+ 
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_ANY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_ANY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ANY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_ANY.png"</IMAGE>;
+ #endif
+ 
+ #if 0
+ //phase out
+ #ifdef __MMI_VOIP__    
+-    <IMAGE id = "IMG_SI_VOIP" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VOIP.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_VOIP" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VOIP.png"</IMAGE>;
+ #endif  //__MMI_VOIP__
+ #endif
+ 
+-    <IMAGE id = "IMG_SI_KEYPAD_LOCK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_LOCK.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_KEYPAD_LOCK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_LOCK.png"</IMAGE>;
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_KEYPAD_UNLOCK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_UNLOCK.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_KEYPAD_UNLOCK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_UNLOCK.png"</IMAGE>;
+ #endif
+     <IMAGE id = "IMG_SI_VIBRATE" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\vibration.png"</IMAGE>;
+     <IMAGE id = "IMG_SI_SILENT" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\silent.png"</IMAGE>;
+@@ -170,17 +177,17 @@
+     <IMAGE id = "IMG_SI_SPEAKER_CALL" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\Speaker_call.png"</IMAGE>;    
+     <IMAGE id = "IMG_SI_SPEAKER_MUTE" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\Speaker_Mute.png"</IMAGE>;
+ #ifdef __MMI_MMS_2__    
+-    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MMSU.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MMSB.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MMSU.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MMSB.png"</IMAGE>;
+     <IMAGE id = "IMG_SI_MMS_RECEIVING" force_type = "FORCE_ABM_SEQUENCE">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\Effect\\\\MMSReceiving"</IMAGE>;
+ #endif  //__MMI_MMS_2__
+ 
+ #if 0
+ //no user
+ #ifdef __OPTR_NONE__
+-     <IMAGE id = "IMG_SI_IR_INDICATOR" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IR"</IMAGE>;
++     <IMAGE id = "IMG_SI_IR_INDICATOR" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IR"</IMAGE>;
+ #else  //__OPTR_NONE__
+-     <IMAGE id = "IMG_SI_IR_INDICATOR">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IR.gif"</IMAGE>;
++     <IMAGE id = "IMG_SI_IR_INDICATOR">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IR.gif"</IMAGE>;
+ #endif  //__OPTR_NONE__
+ #endif
+ 
+@@ -220,33 +227,33 @@
+ #endif  //__MMI_DOWNLOAD_AGENT__
+ 
+ #ifdef __MMI_BG_SOUND_EFFECT__
+-     <IMAGE id = "IMG_SI_BGSND" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_BGSND.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_BGSND" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_BGSND.png"</IMAGE>;
+ #endif  //__MMI_BG_SOUND_EFFECT__
+ 
+ #ifdef __MMI_AUDIO_REVERB_EFFECT__
+-     <IMAGE id = "IMG_SI_REVERBSND" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUDREVERB.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_REVERBSND" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUDREVERB.png"</IMAGE>;
+ #endif  //__MMI_AUDIO_REVERB_EFFECT__
+ 
+ #ifdef __MMI_AUDIO_SURROUND_EFFECT__
+-     <IMAGE id = "IMG_SI_SURROUNDSND" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_3DSound.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_SURROUNDSND" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_3DSound.png"</IMAGE>;
+ #endif  //__MMI_AUDIO_SURROUND_EFFECT__
+ 
+ #ifdef  __HOMEZONE_SUPPORT__ 
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_HZONE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HZONE_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HZONE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HZONE_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home2.png"</IMAGE>;
+ #else  //(MMI_MAX_SIM_NUM >= 2)
+-     <IMAGE id = "IMG_SI_HZONE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_HZONE.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_HZONE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_HZONE.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #if 0
+ //no user
+-     <IMAGE id = "IMG_SI_CZONE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_CZONE.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_CZONE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_CZONE.png"</IMAGE>;
+ #endif
+ #endif  //__HOMEZONE_SUPPORT__
+ 
+ #ifdef __CTM_SUPPORT__
+-     <IMAGE id = "IMG_SI_TTY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_TTY.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_TTY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_TTY.png"</IMAGE>;
+ #endif  //__CTM_SUPPORT__
+ 
+ //#ifdef __MMI_EMAIL__
+@@ -327,10 +334,10 @@
+ #ifdef WAP_SUPPORT
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_WAP1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_WAP2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_WAP1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_WAP2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL2.png"</IMAGE>;
+ #endif
+-    <IMAGE id = "IMG_SI_WAP" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_WMAL.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_WAP" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_WMAL.png"</IMAGE>;
+ #endif  //WAP_SUPPORT
+ 
+ #if !(MMI_MAX_SIM_NUM >= 2)
+@@ -339,26 +346,26 @@
+ 
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_NETWORK_CIPHER_GPRS" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NCGPRS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_NETWORK_CIPHER_GPRS" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NCGPRS.png"</IMAGE>;
+ #endif
+ 
+ #ifdef __MMI_AUTO_ANSWER_MACHINE__
+-    <IMAGE id = "IMG_SI_AUTOAM_REC" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUTOAM_Record.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_AUTOAM_UNREAD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUTOAM_Message.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_AUTOAM_ON" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUTOAM.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_AUTOAM_REC" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUTOAM_Record.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_AUTOAM_UNREAD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUTOAM_Message.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_AUTOAM_ON" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUTOAM.png"</IMAGE>;
+ #endif  //__MMI_AUTO_ANSWER_MACHINE__
+ 
+ #if 0
+ //phase out
+ #ifdef __MMI_IMPS__   
+-    <IMAGE id = "IMG_SI_IMPS_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IMPSMG.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_IMPS_LOGIN" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IMPS.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_IMPS_LOGIN_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IMPS_fail.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_IMPS_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IMPSMG.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_IMPS_LOGIN" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IMPS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_IMPS_LOGIN_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IMPS_fail.png"</IMAGE>;
+ #endif  //__MMI_IMPS__
+ #endif
+ 
+ #ifdef __MMI_WLAN_FEATURES__
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_DISCONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\wifi_disconnect.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_DISCONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\wifi_disconnect.png"</IMAGE>;
+     <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_SCANNING" force_type = "FORCE_ABM_SEQUENCE">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\WiFi"</IMAGE>;
+     <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT1" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\WiFi\\\\0.png"</IMAGE>;
+     <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT2" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\WiFi\\\\1.png"</IMAGE>;
+@@ -467,18 +474,18 @@
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_CSD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CSD_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD2.png"</IMAGE>;
+ #else  //(MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_CSD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_CSD.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_CSD.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ 
+ #if 0
+ //__MMI_PICT_BRIDGE_SUPPORT__ no defined
+ 
+ #ifdef __MMI_PICT_BRIDGE_SUPPORT__
+-    <IMAGE id = "IMG_SI_PRINT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_PRINT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_PRINT_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_PRINT_FAIL.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_PRINT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_PRINT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_PRINT_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_PRINT_FAIL.png"</IMAGE>;
+ #endif  //__MMI_PICT_BRIDGE_SUPPORT__
+ #endif
+ 
+@@ -498,12 +505,12 @@
+ #if 0
+ //no user
+ #if defined(OBIGO_Q05A) && defined(WAP_SUPPORT)
+-    <IMAGE id = "IMG_SI_SECURITY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_KEY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SECURITY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_KEY.png"</IMAGE>;
+ #endif  //defined(OBIGO_Q05A) && defined(WAP_SUPPORT)
+ #endif
+ 
+ #if defined(__UNIFIED_MESSAGE_BACKGROUND_SEND_SUPPORT__) && (!defined(__MMI_UM_SLIM__) || defined(__MMI_NCENTER_SUPPORT__))
+-    <IMAGE id = "IMG_SI_OUTBOX_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_OUTBOXIND.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_OUTBOX_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_OUTBOXIND.png"</IMAGE>;
+ #endif  //defined(__UNIFIED_MESSAGE_BACKGROUND_SEND_SUPPORT__) && (!defined(__MMI_UM_SLIM__) || defined(__MMI_NCENTER_SUPPORT__))
+ 
+ #if !defined(__MMI_COSMOS_STATUS_BAR_SLIM__) && defined(__UNIFIED_MESSAGE_BACKGROUND_SEND_SUPPORT__)
+@@ -578,11 +585,11 @@
+ #if 0
+ //phase out
+ #ifdef __QQIM_SUPPORT__
+-    <IMAGE id = "IMG_SI_QQIM_AWAY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_AWAY.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_INVISIBLE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_INVISIBLE.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_MSG.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_OFFLINE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_OFFLINE.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_ONLINE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_ONLINE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_AWAY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_AWAY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_INVISIBLE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_INVISIBLE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_MSG.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_OFFLINE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_OFFLINE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_ONLINE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_ONLINE.png"</IMAGE>;
+ #endif  //__QQIM_SUPPORT__
+ #endif
+ 
+@@ -669,10 +676,10 @@
+     <IMAGE id = "IMG_SI_MASTER_SIGNAL_NO_SIM" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\NoSIM1_CARD.png"</IMAGE>;
+     <IMAGE id = "IMG_SI_SLAVE_SIGNAL_NO_SIM" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\NoSIM2_CARD.png"</IMAGE>;
+     <IMAGE id = "IMG_SI_SLAVE_SMS_INDICATOR" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\sms_unread.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\MMS\\\\Master\\\SI_UNREAD_1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\MMS\\\\Slave\\\SI_UNREAD_2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\MMS\\\\Master\\\SI_BUSY_1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\MMS\\\\Slave\\\SI_BUSY_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\MMS\\\\Master\\\SI_UNREAD_1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\MMS\\\\Slave\\\SI_UNREAD_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\MMS\\\\Master\\\SI_BUSY_1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\MMS\\\\Slave\\\SI_BUSY_2.png"</IMAGE>;
+ #endif
+     <IMAGE id = "IMG_SI_MASTER_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\GPRS_SIM1.png"</IMAGE>;
+     <IMAGE id = "IMG_SI_SLAVE_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">RES_THEME_ROOT"\\\\default\\\\StatusIcon\\\\GPRS_SIM2.png"</IMAGE>;
+@@ -726,8 +733,8 @@
+ #endif
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "WGUI_IMG_IDLE_SIM1">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SimCard\\\\SI_Sim1.png"</IMAGE>;
+-    <IMAGE id = "WGUI_IMG_IDLE_SIM2">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SimCard\\\\SI_Sim2.png"</IMAGE>;
++    <IMAGE id = "WGUI_IMG_IDLE_SIM1">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SimCard\\\\SI_Sim1.png"</IMAGE>;
++    <IMAGE id = "WGUI_IMG_IDLE_SIM2">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SimCard\\\\SI_Sim2.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ 
+ #ifdef __MMI_COSMOS_STATUS_BAR_SLIM__
+@@ -740,303 +747,303 @@
+ #else //__MMI_STATUS_ICONBAR_COSMOS_STYLE__
+ 
+ #if (MMI_MAX_SIM_NUM >= 2) && (!defined(__MMI_DYNAMIC_SIM_DYNAMIC_UI__))
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+ #else  //MMI_MAX_SIM_NUM >= 2) && (!defined(__MMI_DYNAMIC_SIM_DYNAMIC_UI__))
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\signal\\\\SI_SIG"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\signal\\\\SI_SIG"</IMAGE>;
+ #endif  //MMI_MAX_SIM_NUM >= 2) && (!defined(__MMI_DYNAMIC_SIM_DYNAMIC_UI__))
+ 
+ #ifdef __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #if (MMI_MAX_SIM_NUM >= 2) && (!defined(__MMI_DYNAMIC_SIM_DYNAMIC_UI__))
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+ #else  //(MMI_MAX_SIM_NUM >= 2) && (!defined(__MMI_DYNAMIC_SIM_DYNAMIC_UI__))
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\signal\\\\SI_SIG_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\signal\\\\SI_SIG_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\signal\\\\SI_SIG_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\signal\\\\SI_SIG_L2"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2) && (!defined(__MMI_DYNAMIC_SIM_DYNAMIC_UI__))
+ #else  //__MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+-    <IMAGE id = "IMG_SI_LINE_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_L1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_LINE_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_L2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_LINE_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_L1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_LINE_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_L2.png"</IMAGE>;
+ #endif  //__MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ 
+-    <IMAGE id = "IMG_SI_BATTERY_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\battery\\\\SI_BAT"</IMAGE>;
++    <IMAGE id = "IMG_SI_BATTERY_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\battery\\\\SI_BAT"</IMAGE>;
+ 
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_CHARGER_CONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_charger.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CHARGER_CONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_charger.png"</IMAGE>;
+ #endif
+ 
+ #if defined(__MMI_PREF_NETWORK__) || (defined(__GSM_RAT__) && defined(__UMTS_RAT__))
+-    <IMAGE id = "IMG_SI_3G" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_3G.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_2G" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_2G.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_3G" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_3G.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_2G" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_2G.png"</IMAGE>;
+ #endif  //defined(__MMI_PREF_NETWORK__) || (defined(__GSM_RAT__) && defined(__UMTS_RAT__)
+ 
+ #if 0
+ //phase out
+-    <IMAGE id = "IMG_SI_ANY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_ANY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ANY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_ANY.png"</IMAGE>;
+ #ifdef __OP01_3G__
+-    <IMAGE id = "IMG_SI_TD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_TD.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_TDC" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_TDC.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_TD.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TDC" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_TDC.png"</IMAGE>;
+ #ifdef __MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+-    <IMAGE id = "IMG_SI_TD_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_TD\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_TD_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_TD\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_TD_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_TD\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_TD\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_TD\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_TD\\\\2.png"</IMAGE>;
+ #endif  //__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_TD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_TD_SIM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_TDC_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_TDC_SIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_TD_SIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TDC_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_TDC_SIM1.png"</IMAGE>;
+ 
+ #ifdef __MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+-    <IMAGE id = "IMG_SI_TD_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_TD\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_TD_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_TD\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_TD_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_TD\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_TD\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_TD\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TD_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_TD\\\\2.png"</IMAGE>;
+ #endif  //__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #endif  //__OP01_3G__
+ 
+ #ifdef __MMI_VOIP__    
+-    <IMAGE id = "IMG_SI_VOIP" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VOIP.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_VOIP" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VOIP.png"</IMAGE>;
+ #endif
+ #endif
+ 
+-    <IMAGE id = "IMG_SI_KEYPAD_LOCK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_LOCK.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_KEYPAD_LOCK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_LOCK.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_VIBRATE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VIB.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SILENT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SILENT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_RING" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_RING.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_VIBRATE_AND_RING" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VR.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_VIBRATE_THEN_RING" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VTR.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_ALARM_ACTIVATED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_ALARM.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_VIBRATE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VIB.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SILENT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SILENT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_RING" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_RING.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_VIBRATE_AND_RING" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VR.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_VIBRATE_THEN_RING" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VTR.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ALARM_ACTIVATED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_ALARM.png"</IMAGE>;
+     
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_ROAMING_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_RM_1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_ROAMING_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_RM_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ROAMING_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_RM_1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ROAMING_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_RM_2.png"</IMAGE>;
+ #else  //(MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_ROAMING_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_RM.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ROAMING_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_RM.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ 
+ #if (MMI_MAX_SIM_NUM >= 3)
+-    <IMAGE id = "IMG_SI_ROAMING_INDICATOR_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Callforward\\\\SI_RM_3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ROAMING_INDICATOR_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Callforward\\\\SI_RM_3.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ #if (MMI_MAX_SIM_NUM >= 4)
+-    <IMAGE id = "IMG_SI_ROAMING_INDICATOR_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Callforward\\\\SI_RM_4.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_ROAMING_INDICATOR_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Callforward\\\\SI_RM_4.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ 
+-    <IMAGE id = "IMG_SI_MISSED_CALL_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MCA.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MISSED_CALL_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MCA.png"</IMAGE>;
+ 
+ #ifdef __MMI_TETHERING__
+-    <IMAGE id = "IMG_SI_WIFI_TETHERING" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_WiFi_Router.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_WIFI_TETHERING" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_WiFi_Router.png"</IMAGE>;
+ #endif  //__MMI_TETHERING__
+ 
+ #ifdef __MMI_MAINLCD_96X64__
+-    <IMAGE id = "IMG_SI_EARPHONE_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EARPHONE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EARPHONE_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EARPHONE.png"</IMAGE>;
+ #else  //__MMI_MAINLCD_96X64__
+-    <IMAGE id = "IMG_SI_EARPHONE_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EAR.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EARPHONE_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EAR.png"</IMAGE>;
+ #endif  //__MMI_MAINLCD_96X64__
+ 
+ #ifdef __MMI_USB_SUPPORT__
+-    <IMAGE id = "IMG_SI_USB" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_USB.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_USB" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_USB.png"</IMAGE>;
+ #endif  //__MMI_USB_SUPPORT__
+ 
+ #ifdef __MMI_MMS_2__
+-    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MMSU.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MMSB.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MMSU.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_BUSY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MMSB.png"</IMAGE>;
+ #endif  //__MMI_MMS_2__
+ 
+ #if 0
+ //no user
+ #ifdef __OPTR_NONE__
+ #ifdef __MMI_MAINLCD_128X64__
+-     <IMAGE id = "IMG_SI_IR_INDICATOR" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IR"</IMAGE>;
++     <IMAGE id = "IMG_SI_IR_INDICATOR" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IR"</IMAGE>;
+ #else  //__MMI_MAINLCD_128X64__
+-     <IMAGE id = "IMG_SI_IR_INDICATOR" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IR"</IMAGE>;
++     <IMAGE id = "IMG_SI_IR_INDICATOR" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IR"</IMAGE>;
+ #endif  //__MMI_MAINLCD_128X64__
+ #else  //__OPTR_NONE__
+-     <IMAGE id = "IMG_SI_IR_INDICATOR">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IR.gif"</IMAGE>;
++     <IMAGE id = "IMG_SI_IR_INDICATOR">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IR.gif"</IMAGE>;
+ #endif  //__OPTR_NONE__
+ #endif
+ 
+ #ifdef __MMI_BT_SUPPORT__
+-     <IMAGE id = "IMG_SI_BT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_BT.png"</IMAGE>;
+-     <IMAGE id = "IMG_SI_BT_CON" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_BT_CON.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_BT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_BT.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_BT_CON" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_BT_CON.png"</IMAGE>;
+ #endif  //__MMI_BT_SUPPORT__
+ 
+ #ifdef __NFC_SUPPORT__
+-	 <IMAGE id = "IMG_SI_NFC" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NFC.png"</IMAGE>;
++	 <IMAGE id = "IMG_SI_NFC" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NFC.png"</IMAGE>;
+ #endif  //__NFC_SUPPORT__
+ 
+ #ifdef __MMI_DOWNLOAD_AGENT__
+-     <IMAGE id = "IMG_SI_DOWNLOADING" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Downloading.png"</IMAGE>;
+-     <IMAGE id = "IMG_SI_DOWNLOAD_COMPLETE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\\Download_Complete.png"</IMAGE>;
+-     <IMAGE id = "IMG_SI_DOWNLOAD_ERROR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\\Download_Error.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_DOWNLOADING" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Downloading.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_DOWNLOAD_COMPLETE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\\Download_Complete.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_DOWNLOAD_ERROR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\\Download_Error.png"</IMAGE>;
+ #endif  //__MMI_DOWNLOAD_AGENT__
+ 
+ #ifdef __MMI_BG_SOUND_EFFECT__
+-     <IMAGE id = "IMG_SI_BGSND" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_BGSND.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_BGSND" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_BGSND.png"</IMAGE>;
+ #endif  //__MMI_BG_SOUND_EFFECT__
+ 
+ #ifdef __MMI_AUDIO_REVERB_EFFECT__
+-     <IMAGE id = "IMG_SI_REVERBSND" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUDREVERB.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_REVERBSND" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUDREVERB.png"</IMAGE>;
+ #endif  //__MMI_AUDIO_REVERB_EFFECT__
+ 
+ #ifdef __MMI_AUDIO_SURROUND_EFFECT__
+-     <IMAGE id = "IMG_SI_SURROUNDSND" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_3DSound.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_SURROUNDSND" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_3DSound.png"</IMAGE>;
+ #endif  //__MMI_AUDIO_SURROUND_EFFECT__
+ 
+ #ifdef  __HOMEZONE_SUPPORT__ 
+-    <IMAGE id = "IMG_SI_HZONE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_HZONE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HZONE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_HZONE.png"</IMAGE>;
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_HZONE_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HZONE_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HZONE_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HZONE_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Homezone\\\\SI_home2.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #if (MMI_MAX_SIM_NUM >= 3)
+-    <IMAGE id = "IMG_SI_HZONE_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Homezone\\\\SI_home3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HZONE_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Homezone\\\\SI_home3.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ #if (MMI_MAX_SIM_NUM >= 4)
+-    <IMAGE id = "IMG_SI_HZONE_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Homezone\\\\SI_home4.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HZONE_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Homezone\\\\SI_home4.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #if 0
+ //no user
+-     <IMAGE id = "IMG_SI_CZONE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_CZONE.png"</IMAGE>;
++     <IMAGE id = "IMG_SI_CZONE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_CZONE.png"</IMAGE>;
+ #endif
+ #endif  //__HOMEZONE_SUPPORT__
+ 
+ #ifdef __CTM_SUPPORT__
+-    <IMAGE id = "IMG_SI_TTY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_TTY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_TTY_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_TTY.png"</IMAGE>;
+ #endif  //__CTM_SUPPORT__
+ 
+ #ifdef __MMI_EMAIL__
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EMUR.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_NEW_EMAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EMNEW.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EMUR.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_NEW_EMAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EMNEW.png"</IMAGE>;
+ #endif  //__MMI_EMAIL__    
+ 
+ #ifdef __MMI_BT_MAP_CLIENT__
+-    <IMAGE id = "IMG_SI_BT_MESSAGE_UNREAD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_BT_MESSAGE_UNREAD.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_BT_MESSAGE_UNREAD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_BT_MESSAGE_UNREAD.png"</IMAGE>;
+ #endif    
+ 
+ #ifdef __MMI_EMAIL_IMAP_PUSH__
+-    <IMAGE id = "IMG_SI_PUSH_CONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_CONNECT.png"</IMAGE>; 
+-    <IMAGE id = "IMG_SI_PUSH_RECEIVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_RECEIVE.png"</IMAGE>; 
+-    <IMAGE id = "IMG_SI_PUSH_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FAIL.png"</IMAGE>; 
++    <IMAGE id = "IMG_SI_PUSH_CONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_CONNECT.png"</IMAGE>; 
++    <IMAGE id = "IMG_SI_PUSH_RECEIVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_RECEIVE.png"</IMAGE>; 
++    <IMAGE id = "IMG_SI_PUSH_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FAIL.png"</IMAGE>; 
+ #endif  //__MMI_EMAIL_IMAP_PUSH__
+ 
+ #if defined(__MMI_SLIM_IMG_RES__) || defined(__MMI_NCENTER_SUPPORT__)
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VOML.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VOML.png"</IMAGE>;
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+-    <IMAGE id = "IMG_SI_UNREAD_FAX" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FM.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EM.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_NET" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NET.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VDL.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FM.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EM.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NET.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VDL.png"</IMAGE>;
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #else  //defined(__MMI_SLIM_IMG_RES__) || defined(__MMI_NCENTER_SUPPORT__)
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VOML1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VOML2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VOML12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VOML1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VOML2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VOML12.png"</IMAGE>;
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FM12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FM12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EM12.png"</IMAGE>;    
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EM12.png"</IMAGE>;    
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NETL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NETL2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NETL12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NETL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NETL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NETL12.png"</IMAGE>;
+     
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VDL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VDL2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_VDL12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VDL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VDL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_VDL12.png"</IMAGE>;
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #endif  //defined(__MMI_SLIM_IMG_RES__) || defined(__MMI_NCENTER_SUPPORT__)
+ 
+-    <IMAGE id = "IMG_SI_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MGE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MGE.png"</IMAGE>;
+ 
+ #ifdef __SOCIAL_NETWORK_SUPPORT__
+-    <IMAGE id = "IMG_SI_SNS_UPLOAD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SNS_UPLOAD.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SNS_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SNS_FAILED.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SNS_COMMENT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SNS_COMMENTS.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SNS_REFRESH" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SNS_REFRESH"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SNS_MESSAGE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SNS_MESSAGES.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SNS_FRIEND" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SNS_FRIENDS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SNS_UPLOAD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SNS_UPLOAD.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SNS_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SNS_FAILED.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SNS_COMMENT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SNS_COMMENTS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SNS_REFRESH" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SNS_REFRESH"</IMAGE>;
++    <IMAGE id = "IMG_SI_SNS_MESSAGE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SNS_MESSAGES.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SNS_FRIEND" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SNS_FRIENDS.png"</IMAGE>;
+ #endif  //__SOCIAL_NETWORK_SUPPORT__
+ 
+ #ifdef __MMI_VPP_UPGRADE__
+-    <IMAGE id = "IMG_SI_UPGRADE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_Upgrade.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UPGRADE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_Upgrade.png"</IMAGE>;
+ #endif  //__MMI_VPP_UPGRADE__
+ 
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__) && (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Message_Full\\\\SI_MGE_FULL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Message_Full\\\\SI_MGE_FULL1.png"</IMAGE>;
+ #else  //!defined(__MMI_STATUS_ICON_BAR_SLIM__) && (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__) && (MMI_MAX_SIM_NUM >= 2)
+ 
+ #if defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-	<IMAGE id = "IMG_SI_SLAVE_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
++	<IMAGE id = "IMG_SI_SLAVE_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #if (MMI_MAX_SIM_NUM >= 3)
+-	<IMAGE id = "IMG_SI_SIM3_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
++	<IMAGE id = "IMG_SI_SIM3_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ #if (MMI_MAX_SIM_NUM >= 4)
+-	<IMAGE id = "IMG_SI_SIM4_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
++	<IMAGE id = "IMG_SI_SIM4_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MGE_FULL.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ 
+ #else  //defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-	<IMAGE id = "IMG_SI_SLAVE_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Message_Full\\\\SI_MGE_FULL2.png"</IMAGE>;
++	<IMAGE id = "IMG_SI_SLAVE_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Message_Full\\\\SI_MGE_FULL2.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #if (MMI_MAX_SIM_NUM >= 3)
+-	<IMAGE id = "IMG_SI_SIM3_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Message_Full\\\\SI_MGE_FULL3.png"</IMAGE>;
++	<IMAGE id = "IMG_SI_SIM3_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Message_Full\\\\SI_MGE_FULL3.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ #if (MMI_MAX_SIM_NUM >= 4)
+-	<IMAGE id = "IMG_SI_SIM4_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Message_Full\\\\SI_MGE_FULL4.png"</IMAGE>;
++	<IMAGE id = "IMG_SI_SIM4_FULL_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Message_Full\\\\SI_MGE_FULL4.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ 
+ #endif  //defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ 
+ #if (MMI_MAX_SIM_NUM == 2)
+-    <IMAGE id = "IMG_SI_CALL_DIVERT_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_FOR_1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CALL_DIVERT_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_FOR_1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CALL_DIVERT_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_FOR_1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_DIVERT_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_FOR_1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_DIVERT_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_FOR_1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_DIVERT_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_FOR_1.png"</IMAGE>;
+     
+-    <IMAGE id = "IMG_SLAVE_CALL_FORWARD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_FOR_2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SLAVE_CALL_FORWARD_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_FOR_2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SLAVE_CALL_FORWARD_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_FOR_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SLAVE_CALL_FORWARD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_FOR_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SLAVE_CALL_FORWARD_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_FOR_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SLAVE_CALL_FORWARD_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_FOR_2.png"</IMAGE>;
+ #else  //(MMI_MAX_SIM_NUM == 2)
+-    <IMAGE id = "IMG_SI_CALL_DIVERT_L1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FOR.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CALL_DIVERT_L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FOR.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CALL_DIVERT_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_FOR.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_DIVERT_L1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FOR.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_DIVERT_L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FOR.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_DIVERT_L1L2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_FOR.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM == 2)
+ 
+ #if 0
+ //just for cosmos
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+-    <IMAGE id = "IMG_SI_VOICE_RECORD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_REC.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_VOICE_RECORD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_REC.png"</IMAGE>;
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #endif
+ 
+-    <IMAGE id = "IMG_SI_MUTE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MUTE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MUTE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MUTE.png"</IMAGE>;
+ 
+ #if 0
+ //phase out
+ #ifdef __MMI_STOPWATCH__
+-    <IMAGE id = "IMG_SI_STOPWATCH" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_STWATCH.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_STOPWATCH" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_STWATCH.png"</IMAGE>;
+ #endif  //__MMI_STOPWATCH__
+ #endif
+ 
+ #ifdef __J2ME__
+ #ifdef J2ME_SUPPORT_BACKGROUND
+-    <IMAGE id = "IMG_SI_JAVA_BG_VM" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_JAVA.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_JAVA_BG_VM_AUDIO" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AJAVA.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_JAVA_BG_VM" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_JAVA.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_JAVA_BG_VM_AUDIO" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AJAVA.png"</IMAGE>;
+ #endif  //J2ME_SUPPORT_BACKGROUND
+ #if defined(__SUPPORT_JAVA_PUSH__) && defined(__MMI_NCENTER_SUPPORT__)
+-    <IMAGE id = "IMG_SI_JAVA_PUSH" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Java_Push.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_JAVA_PUSH" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Java_Push.png"</IMAGE>;
+ #endif  //defined(__SUPPORT_JAVA_PUSH__) && defined(__MMI_NCENTER_SUPPORT__)
+ #endif  //__J2ME__
+ 
+@@ -1044,65 +1051,65 @@
+ #if 0
+ //no user
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+-    <IMAGE id = "IMG_SI_WAP1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_WAP2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_WAP1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_WAP2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Push\\\\SI_WMAL2.png"</IMAGE>;
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #endif
+-    <IMAGE id = "IMG_SI_WAP" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_WMAL.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_WAP" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_WMAL.png"</IMAGE>;
+ #endif  //WAP_SUPPORT
+ 
+ #if defined(__MMI_NETWORK_CIPHER_SUPPORT__) && !(MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NCGSM.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NCGSM.png"</IMAGE>;
+ #endif  //defined(__MMI_NETWORK_CIPHER_SUPPORT__) && !(MMI_MAX_SIM_NUM >= 2)
+ 
+ #if 0
+ //no user
+ #ifdef __MMI_NETWORK_CIPHER_SUPPORT__
+-    <IMAGE id = "IMG_SI_NETWORK_CIPHER_GPRS" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_NCGPRS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_NETWORK_CIPHER_GPRS" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_NCGPRS.png"</IMAGE>;
+ #endif  //__MMI_NETWORK_CIPHER_SUPPORT__
+ #endif
+ 
+ #ifdef __MMI_AUTO_ANSWER_MACHINE__
+-    <IMAGE id = "IMG_SI_AUTOAM_REC" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUTOAM_Record.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_AUTOAM_UNREAD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUTOAM_Message.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_AUTOAM_ON" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUTOAM.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_AUTOAM_REC" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUTOAM_Record.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_AUTOAM_UNREAD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUTOAM_Message.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_AUTOAM_ON" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUTOAM.png"</IMAGE>;
+ #endif  //__MMI_AUTO_ANSWER_MACHINE__
+ 
+ #if 0
+ //phase out
+ #ifdef __MMI_IMPS__
+-    <IMAGE id = "IMG_SI_IMPS_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IMPSMG.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_IMPS_LOGIN" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IMPS.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_IMPS_LOGIN_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_IMPS_fail.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_IMPS_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IMPSMG.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_IMPS_LOGIN" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IMPS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_IMPS_LOGIN_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_IMPS_fail.png"</IMAGE>;
+ #endif  //__MMI_IMPS__
+ #endif
+ 
+ #ifdef __MMI_WLAN_FEATURES__
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_DISCONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\wifi_disconnect.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_DISCONNECT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\wifi_disconnect.png"</IMAGE>;
+ #ifdef __MMI_MAINLCD_128X64__    
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_SCANNING" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_SCANNING" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI"</IMAGE>;
+ #else  //__MMI_MAINLCD_128X64__
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_SCANNING" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_SCANNING" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI"</IMAGE>;
+ #endif  //__MMI_MAINLCD_128X64__
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI\\\\2.png"</IMAGE>;
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI\\\\3.png"</IMAGE>;
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT5" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI\\\\4.png"</IMAGE>;
+-    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT6" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\WiFi\\\\SI_WIFI\\\\5.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI\\\\3.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT5" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI\\\\4.png"</IMAGE>;
++    <IMAGE id = "IMG_ID_DTCNT_WLAN_STATUS_CONNECT6" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\WiFi\\\\SI_WIFI\\\\5.png"</IMAGE>;
+ #endif  //__MMI_WLAN_FEATURES__
+ 
+ #if 0
+ //__MMI_PICT_BRIDGE_SUPPORT__ no defined
+ #ifdef __MMI_PICT_BRIDGE_SUPPORT__
+-    <IMAGE id = "IMG_SI_PRINT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_PRINT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_PRINT_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_PRINT_FAIL.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_PRINT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_PRINT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_PRINT_FAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_PRINT_FAIL.png"</IMAGE>;
+ #endif  //__MMI_PICT_BRIDGE_SUPPORT__
+ #endif
+ 
+ #ifdef __MMI_CALL_INDICATOR__
+-    <IMAGE id = "IMG_SI_CALL_INDICATOR_ACTIVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_CallActive.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CALL_INDICATOR_HOLD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_CallHold.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_INDICATOR_ACTIVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_CallActive.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CALL_INDICATOR_HOLD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_CallHold.png"</IMAGE>;
+ #endif  //__MMI_CALL_INDICATOR__
+ 
+ #ifdef __MMI_ATV_SUPPORT__
+@@ -1120,45 +1127,45 @@
+ #if 0
+ //no user
+ #if defined(OBIGO_Q05A) && defined(WAP_SUPPORT)
+-    <IMAGE id = "IMG_SI_SECURITY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_KEY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SECURITY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_KEY.png"</IMAGE>;
+ #endif  //defined(OBIGO_Q05A) && defined(WAP_SUPPORT)
+ #endif
+ 
+ #if !defined(__MMI_UM_SLIM__) || defined(__MMI_NCENTER_SUPPORT__)
+-    <IMAGE id = "IMG_SI_OUTBOX_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_OUTBOXIND.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_OUTBOX_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_OUTBOXIND.png"</IMAGE>;
+ #endif  //defined(__UNIFIED_MESSAGE_BACKGROUND_SEND_SUPPORT__) && (!defined(__MMI_UM_SLIM__) || defined(__MMI_NCENTER_SUPPORT__))
+ 
+ #ifdef __UNIFIED_MESSAGE_BACKGROUND_SEND_SUPPORT__
+-    <IMAGE id = "IMG_SI_SMS_SENDING" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_SMSSENDING.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SMS_SENDING" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_SMSSENDING.png"</IMAGE>;
+ #endif  //__UNIFIED_MESSAGE_BACKGROUND_SEND_SUPPORT__
+ 
+ #ifdef __MMI_AUDIO_PLAYER__
+-    <IMAGE id = "IMG_SI_AUDPLY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_AUDPLY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_AUDPLY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_AUDPLY.png"</IMAGE>;
+ #endif  //__MMI_AUDIO_PLAYER__
+ 
+ #ifdef __MMI_MEDIA_PLAYER__
+-    <IMAGE id = "IMG_SI_MEDPLY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MPLAYER.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MEDPLY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MPLAYER.png"</IMAGE>;
+ #endif  //__MMI_MEDIA_PLAYER__
+ 
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #if defined(__MMI_PROV_MESSAGE_SUPPORT__) || defined(__MMI_CCA_SUPPORT__)
+-    <IMAGE id = "IMG_SI_PROVMSG" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_ProvMsg.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_PROVMSG" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_ProvMsg.png"</IMAGE>;
+ #endif  //defined(__MMI_PROV_MESSAGE_SUPPORT__) || defined(__MMI_CCA_SUPPORT__)
+ #if 0
+ //no user
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_PROVMSG_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\ProvBox\\\\SI_ProvMsgSIM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_PROVMSG_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\ProvBox\\\\SI_ProvMsgSIM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_PROVMSG_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\ProvBox\\\\SI_ProvMsgSIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_PROVMSG_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\ProvBox\\\\SI_ProvMsgSIM2.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #endif
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ 
+ #if defined(__MMI_EMAIL__) && defined(__MMI_NCENTER_SUPPORT__)   
+-    <IMAGE id = "IMG_SI_EMAIL_REF" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EMRF.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EMAIL_REF" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EMRF.png"</IMAGE>;
+ #endif  //defined(__MMI_EMAIL__) && defined(__MMI_NCENTER_SUPPORT__)
+ 
+ #if defined(__MMI_DOWNLOAD_AGENT__) && defined(__MMI_NCENTER_SUPPORT__)
+-    <IMAGE id = "IMG_SI_PUSHED_OBJ" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Pushed_Object.png"</IMAGE>;  
++    <IMAGE id = "IMG_SI_PUSHED_OBJ" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Pushed_Object.png"</IMAGE>;  
+ #endif  //defined(__MMI_DOWNLOAD_AGENT__) && defined(__MMI_NCENTER_SUPPORT__)
+ 
+ #ifdef __AGPS_USER_PLANE__
+@@ -1166,270 +1173,270 @@
+ #endif  //__AGPS_USER_PLANE__
+ 
+ #ifdef __MMI_SYNCML_STATUS_ICON_SUPPORT__    
+-    <IMAGE id = "IMG_SI_SYNCML" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_DS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SYNCML" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_DS.png"</IMAGE>;
+ #endif  //__MMI_SYNCML_STATUS_ICON_SUPPORT__
+ 
+ #if 0
+ //phase out
+ #ifdef __QQIM_SUPPORT__
+-    <IMAGE id = "IMG_SI_QQIM_AWAY" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_AWAY.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_INVISIBLE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_INVISIBLE.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_MSG.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_OFFLINE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_OFFLINE.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_QQIM_ONLINE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_QQIM_ONLINE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_AWAY" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_AWAY.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_INVISIBLE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_INVISIBLE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_MSG" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_MSG.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_OFFLINE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_OFFLINE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_QQIM_ONLINE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_QQIM_ONLINE.png"</IMAGE>;
+ #endif  //__QQIM_SUPPORT__
+ #endif
+ 
+-    <IMAGE id = "IMG_SI_MRE_DEFAULT" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MRE_FETION" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MRE_MSN" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MRE_PUSHMAIL" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MRE_QQ" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MRE_PUSH" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_MRE_push.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MRE_DEFAULT" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MRE_FETION" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MRE_MSN" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MRE_PUSHMAIL" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MRE_QQ" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MRE_DEFAULT.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MRE_PUSH" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_MRE_push.png"</IMAGE>;
+ 
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_CSD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CSD_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD2.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #if (MMI_MAX_SIM_NUM >= 3)
+-    <IMAGE id = "IMG_SI_CSD_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\CSD\\\\SI_CSD3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\CSD\\\\SI_CSD3.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ #if (MMI_MAX_SIM_NUM >= 4)
+-    <IMAGE id = "IMG_SI_CSD_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\CSD\\\\SI_CSD4.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\CSD\\\\SI_CSD4.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ 
+ #if defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPAC_SIM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPA_SIM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_35G_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_35G.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPAC_SIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPA_SIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_35G_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_35G.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPAC_SIM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPA_SIM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPAC_SIM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPA_SIM2.png"</IMAGE>;
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_35G_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_35G.png"</IMAGE>;                                 
++    <IMAGE id = "IMG_SI_35G_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_35G.png"</IMAGE>;                                 
+ #endif
+ #ifdef __MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+-    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_HSPA\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_HSPA\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_HSPA\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_HSPA\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_HSPA\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_HSPA\\\\2.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_HSPA\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_HSPA\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_HSPA\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_HSPA\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_HSPA\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_HSPA\\\\2.png"</IMAGE>;
+ #endif  //__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ 
+ #if (MMI_MAX_SIM_NUM >= 3)
+-    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPAC_SIM3.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPA_SIM3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPAC_SIM3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPA_SIM3.png"</IMAGE>;
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_35G_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_35G.png"</IMAGE>;                                 
++    <IMAGE id = "IMG_SI_35G_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_35G.png"</IMAGE>;                                 
+ #endif
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ 
+ #if (MMI_MAX_SIM_NUM >= 4)
+-    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPAC_SIM4.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPA_SIM4.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPAC_SIM4.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_HSPA_SIM4.png"</IMAGE>;
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_35G_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_35G.png"</IMAGE>;                                 
++    <IMAGE id = "IMG_SI_35G_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_35G.png"</IMAGE>;                                 
+ #endif
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ #endif  //defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_EDGE_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_EDGE_SIM1.png"</IMAGE>;    
+-    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_GPRS_SIM1.png"</IMAGE>;    
+-    <IMAGE id = "IMG_SI_EDGEC_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_EDGEC_SIM1.png"</IMAGE>;  
+-    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_GPRSC_SIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_EDGE_SIM1.png"</IMAGE>;    
++    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_GPRS_SIM1.png"</IMAGE>;    
++    <IMAGE id = "IMG_SI_EDGEC_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_EDGEC_SIM1.png"</IMAGE>;  
++    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\SI_GPRSC_SIM1.png"</IMAGE>;
+     
+-    <IMAGE id = "IMG_SI_EDGE_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_EDGE_SIM2.png"</IMAGE>;    
+-    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_GPRS_SIM2.png"</IMAGE>;    
+-    <IMAGE id = "IMG_SI_EDGEC_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_EDGEC_SIM2.png"</IMAGE>;     
+-    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_GPRSC_SIM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_EDGE_SIM2.png"</IMAGE>;    
++    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_GPRS_SIM2.png"</IMAGE>;    
++    <IMAGE id = "IMG_SI_EDGEC_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_EDGEC_SIM2.png"</IMAGE>;     
++    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\SI_GPRSC_SIM2.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ 
+ #if defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_EDGE\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_GPRS\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_EDGE\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_GPRS\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_EDGE\\\\2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_GPRS\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_EDGE\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_GPRS\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_EDGE\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_GPRS\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_EDGE\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_GPRS\\\\2.png"</IMAGE>;
+     
+-    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_EDGE\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_GPRS\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_EDGE\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_GPRS\\\\1.png"</IMAGE>;        
+-    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_EDGE\\\\2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_GPRS\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_EDGE\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_GPRS\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_EDGE\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_GPRS\\\\1.png"</IMAGE>;        
++    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_EDGE\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_GPRS\\\\2.png"</IMAGE>;
+ #endif  //defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 2)
+ 
+ #if (MMI_MAX_SIM_NUM >= 3)
+-    <IMAGE id = "IMG_SI_EDGE_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGE_SIM3.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRS_SIM3.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGEC_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGEC_SIM3.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRSC_SIM3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGE_SIM3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRS_SIM3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGEC_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGEC_SIM3.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRSC_SIM3.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ 
+ #if defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 3)
+-    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM3_EDGE\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM3_GPRS\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM3_EDGE\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM3_GPRS\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM3_EDGE\\\\2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM3_GPRS\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM3_EDGE\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM3_GPRS\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM3_EDGE\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM3_GPRS\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM3_EDGE\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM3" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM3_GPRS\\\\2.png"</IMAGE>;
+ #endif  //defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 3)
+ 
+ #if (MMI_MAX_SIM_NUM >= 4)
+-    <IMAGE id = "IMG_SI_EDGE_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGE_SIM4.png"</IMAGE>;    
+-    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRS_SIM4.png"</IMAGE>;    
+-    <IMAGE id = "IMG_SI_EDGEC_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGEC_SIM4.png"</IMAGE>;  
+-    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRSC_SIM4.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGE_SIM4.png"</IMAGE>;    
++    <IMAGE id = "IMG_SI_GPRS_SERVICE_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRS_SIM4.png"</IMAGE>;    
++    <IMAGE id = "IMG_SI_EDGEC_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_EDGEC_SIM4.png"</IMAGE>;  
++    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\GPRS\\\\SI_GPRSC_SIM4.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+ 
+ #if defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 4)
+-    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM4_EDGE\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM4_GPRS\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM4_EDGE\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM4_GPRS\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM4_EDGE\\\\2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM4_GPRS\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM4_EDGE\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM4_GPRS\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_DOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM4_EDGE\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_DOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM4_GPRS\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM4_EDGE\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK_SIM4" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM4_GPRS\\\\2.png"</IMAGE>;
+ #endif  //defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 3)
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_CSD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_CSD_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\CSD\\\\SI_CSD2.png"</IMAGE>;
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ 
+ #if (defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)) && (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPAC_SIM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPA_SIM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_35G_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_35G.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPAC_SIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Master\\\\SI_HSPA_SIM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_35G_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_35G.png"</IMAGE>;
+     
+-    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPAC_SIM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPA_SIM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_NO_PDP_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPAC_SIM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\GPRS\\\\Slave\\\\SI_HSPA_SIM2.png"</IMAGE>;
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_35G_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_35G.png"</IMAGE>;                                 
++    <IMAGE id = "IMG_SI_35G_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_35G.png"</IMAGE>;                                 
+ #endif
+ #endif  //(defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)) && (MMI_MAX_SIM_NUM >= 2)
+ 
+ #if (defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)) && defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 2)
+-    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_HSPA\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_HSPA\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM1_HSPA\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_HSPA\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_HSPA\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM1_HSPA\\\\2.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_HSPA\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_HSPA\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM2_HSPA\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_HSPA\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_DOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_HSPA\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM2_HSPA\\\\2.png"</IMAGE>;
+ #endif  //(defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)) && defined(__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__) && (MMI_MAX_SIM_NUM >= 2)
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ 
+ //#if !(MMI_MAX_SIM_NUM >= 2) || defined(__MMI_STATUS_ICON_BAR_SLIM__)
+-    <IMAGE id = "IMG_SI_CSD" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_CSD.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EDGE.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGEC" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_EDGEC.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_CSD" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_CSD.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EDGE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGEC" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_EDGEC.png"</IMAGE>;
+ 
+ #ifdef __MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+-    <IMAGE id = "IMG_SI_EDGE_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_EDGE\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_EDGE\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_EDGE\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_EDGE\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_EDGE\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_EDGE_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_EDGE\\\\2.png"</IMAGE>;
+     
+-    <IMAGE id = "IMG_SI_GPRS_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_GPRS\\\\0.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_GPRS\\\\1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_GPRS\\\\2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_GPRS\\\\0.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_GPRS\\\\1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_GPRS\\\\2.png"</IMAGE>;
+ #endif  //__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+ 
+-    <IMAGE id = "IMG_SI_GPRS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_GPRS.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_GPRSC.png"</IMAGE>;   
++    <IMAGE id = "IMG_SI_GPRS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_GPRS.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_GPRS_ATT_NO_PDP_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_GPRSC.png"</IMAGE>;   
+     
+ #if defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)
+-        <IMAGE id = "IMG_SI_HSPA_NO_PDP" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_HSPAC.png"</IMAGE>;
+-        <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_HSPA.png"</IMAGE>;
++        <IMAGE id = "IMG_SI_HSPA_NO_PDP" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_HSPAC.png"</IMAGE>;
++        <IMAGE id = "IMG_SI_HSPA_PDP_ACTIVATED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_HSPA.png"</IMAGE>;
+ #ifdef __MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+-        <IMAGE id = "IMG_SI_HSPA_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_HSPA\\\\0.png"</IMAGE>;
+-        <IMAGE id = "IMG_SI_HSPA_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_HSPA\\\\1.png"</IMAGE>;
+-        <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\Effect\\\\SIM_HSPA\\\\2.png"</IMAGE>;
++        <IMAGE id = "IMG_SI_HSPA_UPLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_HSPA\\\\0.png"</IMAGE>;
++        <IMAGE id = "IMG_SI_HSPA_DOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_HSPA\\\\1.png"</IMAGE>;
++        <IMAGE id = "IMG_SI_HSPA_UPDOWNLINK" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\Effect\\\\SIM_HSPA\\\\2.png"</IMAGE>;
+ #endif  //__MMI_NW_INFO_DN_STATUS_ULINK_DLINK_ICONS__
+-        <IMAGE id = "IMG_SI_35G" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\SI_35G.png"</IMAGE>; 
++        <IMAGE id = "IMG_SI_35G" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\SI_35G.png"</IMAGE>; 
+ #endif  //defined(__HSDPA_SUPPORT__) || defined(__HSUPA_SUPPORT__)
+ //#endif  //!(MMI_MAX_SIM_NUM >= 2) || defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ 
+ #if (MMI_MAX_SIM_NUM >= 2)
+ #ifdef __MMI_MAINLCD_128X64__
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_CLOSE\\\\SI_SIG_1_CLOSE.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_CLOSE\\\\SI_SIG_2_CLOSE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_CLOSE\\\\SI_SIG_1_CLOSE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_CLOSE\\\\SI_SIG_2_CLOSE.png"</IMAGE>;
+ 
+ #ifdef __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #ifdef __MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
+ #else  //__MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L2"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" >CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L2"</IMAGE>;
+ #endif  //__MMI_SLIM_IMG_RES__
+ #endif  //__MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ 
+ #else  //__MMI_MAINLCD_128X64__
+ 
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_CLOSE\\\\SI_SIG_1_CLOSE.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_CLOSE\\\\SI_SIG_2_CLOSE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_CLOSE\\\\SI_SIG_1_CLOSE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_CLOSE\\\\SI_SIG_2_CLOSE.png"</IMAGE>;
+ 
+ #ifdef __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #ifdef __MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2"</IMAGE>;
+ #else  //__MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L2"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Master\\\\SI_SIG1_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Slave\\\\SI_SIG2_L2"</IMAGE>;
+ #endif  //__MMI_SLIM_IMG_RES__
+ #endif  //__MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #endif  //__MMI_MAINLCD_128X64__
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ 
+ #if (MMI_MAX_SIM_NUM >= 3)
+-    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIM3_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3_CLOSE\\\\SI_SIG_3_CLOSE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM3_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3_CLOSE\\\\SI_SIG_3_CLOSE.png"</IMAGE>;
+ 
+ #ifdef __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #ifdef __MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3"</IMAGE>;
+ #else  //__MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM3_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG3_L2"</IMAGE>;
+ #endif  //__MMI_SLIM_IMG_RES__
+ #endif  //__MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #endif  //(MMI_MAX_SIM_NUM >= 3)
+ 
+ #if (MMI_MAX_SIM_NUM >= 4)
+-    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4"</IMAGE>; 
+-    <IMAGE id = "IMG_SI_SIM4_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4_CLOSE\\\\SI_SIG_4_CLOSE.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4"</IMAGE>; 
++    <IMAGE id = "IMG_SI_SIM4_SIGNAL_CLOSED" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4_CLOSE\\\\SI_SIG_4_CLOSE.png"</IMAGE>;
+ 
+ #ifdef __MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #ifdef __MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4"</IMAGE>;
+ #else  //__MMI_SLIM_IMG_RES__
+-    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4_L1"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4_L2"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L1" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4_L1"</IMAGE>;
++    <IMAGE id = "IMG_SI_SIM4_SIGNAL_STRENGTH_L2" force_type = "FORCE_ABM_SEQUENCE">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\GeminiPlus\\\\Signal\\\\SI_SIG4_L2"</IMAGE>;
+ #endif  //__MMI_SLIM_IMG_RES__
+ #endif  //__MMI_STATUS_ICON_SIGNAL_WITH_LINE_SWITCH__
+ #endif  //(MMI_MAX_SIM_NUM >= 4)
+@@ -1437,62 +1444,62 @@
+ #if !defined(__MMI_STATUS_ICON_BAR_SLIM__)
+ #if (MMI_MAX_SIM_NUM >= 2)
+ #ifdef __MMI_NETWORK_CIPHER_SUPPORT__
+-    <IMAGE id = "IMG_SI_MASTER_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_Ncipher.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_SLAVE_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_Ncipher.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MASTER_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Master\\\\SI_Ncipher.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_NETWORK_CIPHER_GSM" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\\SI_Ncipher.png"</IMAGE>;
+ #endif  //__MMI_NETWORK_CIPHER_SUPPORT__
+ 
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VOML1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VOML2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VOML12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VOML1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VOML2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VOML12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_FM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_FM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_FM12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_FM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_FM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_FM12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_EM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_EM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_EM12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_EM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_EM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_EM12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_NETL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_NETL2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_NETL12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_NETL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_NETL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_NETL12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\Statusicons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VDL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\Statusicons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VDL2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\Statusicons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VDL12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VDL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VDL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1L2_MASTER" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Master\\\\SI_VDL12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VOML1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VOML2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VOML12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VOML1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VOML2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VOICE_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VOML12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_FM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_FM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_FAX_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_FM12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_FM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_FM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_FAX_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_FM12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_EM1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_EM2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_EM12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_EM1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_EM2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_EMAIL_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_EM12.png"</IMAGE>;
+ 
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_NETL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_NETL2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_NET_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_NETL12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_NETL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_NETL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_NET_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_NETL12.png"</IMAGE>;
+        
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\Statusicons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VDL1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\Statusicons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VDL2.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\Statusicons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VDL12.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VDL1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VDL2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_UNREAD_VIDEO_L1L2_SLAVE" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\SMSwaitting\\\\Slave\\\\SI_VDL12.png"</IMAGE>;
+ #endif
+     
+ #if 0
+ //no user
+-    <IMAGE id = "IMG_SI_SLAVE_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\SI_MGE_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_SLAVE_SMS_INDICATOR" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\Callforward\\\\Slave\\\SI_MGE_2.png"</IMAGE>;
+ #endif
+ 
+ #if 0
+ //phase out
+-    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\MMS\\\\Master\\\SI_UNREAD_1.png"</IMAGE>;
+-    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH"\\\\MainLCD\\\\IdleScreen\\\\StatusIcons"STATUS_ICON_IMAGE_FILE_PATH"\\\\DualSIM\\\\MMS\\\\Slave\\\SI_UNREAD_2.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM1" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\MMS\\\\Master\\\SI_UNREAD_1.png"</IMAGE>;
++    <IMAGE id = "IMG_SI_MMS_UNREAD_INDICATOR_SIM2" force_type = "FORCE_ABM">CUST_IMG_PATH""STATUS_ICON_FULL_PATH"\\\\DualSIM\\\\MMS\\\\Slave\\\SI_UNREAD_2.png"</IMAGE>;
+ #endif
+ #endif  //(MMI_MAX_SIM_NUM >= 2)
+ #endif  //!defined(__MMI_STATUS_ICON_BAR_SLIM__)

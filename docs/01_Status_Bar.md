@@ -124,6 +124,6 @@ A number in the bottom right corner shows the line (1 or 2).
 
 ## To be done
 
-* Integrate to Status_Icon_Bar.res
-* Test in MMI
+* ~~Integrate to Status_Icon_Bar.res~~
+* ~~Test in MMI~~
 * Add flashing battery icon effects for charge level 0
