@@ -139,3 +139,6 @@ A number in the bottom right corner shows the line (1 or 2).
 	<br>
 	<sub>Bug batch and blinking effect demonstration for new set</sub>
 </div>
+
+## Improvements
+* Removed spacing at first and last icon (signal and battery) to be at 0 and <DISPLAY_W-ICON_SZ-1> respectively, please see [patch 3](../patches/0003-No-gap-in-left-and-right-for-MyUI-statusbar-change.patch)

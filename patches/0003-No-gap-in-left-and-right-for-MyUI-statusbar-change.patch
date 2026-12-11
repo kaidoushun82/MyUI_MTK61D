@@ -1,0 +1,20 @@
+diff --git a/plutommi/Framework/GUI/OEM_SRC/gui_status_icon_bar_oem.c b/plutommi/Framework/GUI/OEM_SRC/gui_status_icon_bar_oem.c
+index 301d98c7..57fda0e7 100644
+--- a/plutommi/Framework/GUI/OEM_SRC/gui_status_icon_bar_oem.c
++++ b/plutommi/Framework/GUI/OEM_SRC/gui_status_icon_bar_oem.c
+@@ -1034,8 +1034,15 @@ void gui_status_icon_bar_arrange_oem(void)
+     bar->icon_list[0] = STATUS_ICON_SIGNAL_STRENGTH;
+     bar->icon_list[1] = STATUS_ICON_BATTERY_STRENGTH;
+     bar->n_icons = 2;
++// 20261211 no gap in left and right for MyUI statusbar change
++#if defined(__KSP_MYUI_STATUSBAR__)
++    x1 = 0;
++    x2 = bar->width - 1;
++#else
+     x1 = MMI_UI_STATUSBAR_GAP;
+     x2 = bar->width - 1 - MMI_UI_STATUSBAR_GAP;
++#endif
++// 20261211 gap must be 1 for MyUI
+ 
+ #ifdef __MMI_STATUS_ICONBAR_COSMOS_STYLE__ 
+     if (wgui_status_icon_bar_elements[0].flag & WGUI_STATUS_ICON_BAR_ELEMENT_ALIGN_RIGHT)
