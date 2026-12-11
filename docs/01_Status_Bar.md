@@ -117,6 +117,8 @@ A number in the bottom right corner shows the line (1 or 2).
 
 ## Steps done
 
+### In short...
+
 * Illustrator vector: Majority of icons used in MyUI are sourced from IBM's Carbon Design and Google's Material Icons sets, modified for size and display (path offset for example). These status icons are modified with Adobe Illustrator.
 
 * SVG conversion: Output icons have been save in .ai form, for usage with a Python script later on. To automate conversion, a [script](scripts/ai_2_svg.jsx) for Illustrator is provided cut down time on manually opening and saving as SVG. It is done through **File > Scripts > Other Script** and selecting `scripts/ai_2_svg.jsx`, the choosing in and out folders.
@@ -124,6 +126,54 @@ A number in the bottom right corner shows the line (1 or 2).
 * SVG to PNG with desired effects: Rendered icons in SVG are then exported to PNG with desired effects: crop -> gradient-like effect in RGB channels -> resize to 22px height -> crop horizontally -> add stroke of 1px in 1bpp style.
 
 * Adding line and SIM card sub-icons to status icons: For dual SIM projects, sub-icons for distinguishing need to be overlayed. In that case, [a second Python script](scripts/overlay_sim_to_icons.py) is used with params: \<in folder\> \<out folder\> \<sub icons\> \<category\> \<number\>. This involved human work for renames.
+
+### Requirements
+
+- Adobe Illustrator
+- Python 3 with [Pillow](https://pypi.org/project/pillow/) and [CairoSVG](https://pypi.org/project/CairoSVG/) (CairoSVG also needs the native Cairo library, for Windows users GTK3 must be installed)
+
+```sh
+pip install pillow cairosvg
+```
+
+### 1. Export SVG from Illustrator
+
+In Illustrator, choose **File > Scripts > Other Script** and select `scripts/ai_2_svg.jsx`. Pick the input folder, then the output folder.
+
+Subfolders are not scanned, so run it again for `status/ring_mode/`.
+
+### 2. Render PNG
+
+```sh
+python scripts/svg_to_png_icons.py <svg_folder>
+```
+
+Every `.svg` under the folder (subfolders included) is rendered to a `.png` next to it:
+
+1. Rasterize at 256x256 and crop the empty border
+2. Apply the vertical gradient
+3. Scale to fit 22x22, then trim empty columns. Files with `bat` in the name (battery) are scaled to 22 px high and keep their width.
+4. Add the 1 px black outline, giving a final height of 24 px
+
+Output files keep the source name. Renaming to the `SI_*` names used in `status_rendered/` is a manual step.
+
+### 3. Add SIM and line badges
+
+```sh
+python scripts/overlay_sim_to_icons.py <in_folder> <out_folder> <badge_folder> <sim|line> <1|2>
+```
+
+| Mode | Badge position |
+|---|---|
+| `sim` | Top left |
+| `line` | Bottom right |
+
+The output folder must already exist. Output files keep their input names. For icons that need both badges, run the script once for each, using the first output as the second input.
+
+```sh
+python scripts/overlay_sim_to_icons.py <in> <sim1> status_sim_tiny sim 1
+python scripts/overlay_sim_to_icons.py <sim1> <sim1_line2> status_sim_tiny line 2
+```
 
 ## To be done
 
