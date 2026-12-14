@@ -1,1 +1,0 @@
-ai_2_svg.jsx script was Claude generated

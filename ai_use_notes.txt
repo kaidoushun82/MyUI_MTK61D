@@ -1,0 +1,2 @@
+Status bar icons: ai_2_svg.jsx script was generated with an artificial intelligence tool (Anthropic Claude)
+Fonts: mukti_font_rename_unused_glyphs.py, sfd_remove_glyphs.py, bdf_pad_glyphs.py and bdf_normalize_xoff.py were generated with an artificial intelligence tool (Anthropic Claude)

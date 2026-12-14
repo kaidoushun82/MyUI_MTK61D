@@ -26,6 +26,8 @@ Full sample tree is not provided due to NDA reasons.
 | Path | Contents |
 |---|---|
 | `docs/` | Documentation, with its images in `docs/images/` |
+| `fonts/` | Modified fonts used in this project |
+| `fonts_rendered/` | Rendered bitmap fonts used in this project |
 | `patches/` | MAUI patches for MyUI |
 | `icon/` | Menu and general icon sources (`.ai`) |
 | `status/` | Status icon sources (`.ai`), with ring modes in `status/ring_mode/` |
@@ -33,7 +35,7 @@ Full sample tree is not provided due to NDA reasons.
 | `status_rendered/DualSIM/` | Dual SIM variants |
 | `status_rendered/signal/`, `status_rendered/battery/` | Animation frames, each with an `interval.txt` (one value per frame) |
 | `status_sim_tiny/` | Small SIM and line number badges used for compositing |
-| `scripts/` | Tools for graphics |
+| `scripts/` | Tools for graphics and fonts |
 
 ## Documents
 
@@ -48,10 +50,10 @@ Full sample tree is not provided due to NDA reasons.
 **Done**
 - Status icons for single and dual SIM, integrated and tested in the MMI
 - Status bar fixes: missing SIM icons, low battery blinking, edge spacing
-- Latin bitmap fonts selection for 128x160 and 240x320
-- Idle screen: large time with a small right-aligned date
+- Latin and Indic bitmap fonts selection for 128x160 and 240x320
 
 **Planned**
+- Idle screen: large time with a small right-aligned date
 - New color scheme and list selection colors
 - Transparent title bar for wallpaper selection
 - New mainmenu icon base and flat menu item icons
@@ -59,10 +61,11 @@ Full sample tree is not provided due to NDA reasons.
 - Volume button popup
 - Changes in other areas of UI (camera/video record, radio, recorder, player etc.)
 
-## Credits
+## Credits, Licensing
 
 - Most icons are modified from [Carbon Design System](https://github.com/carbon-design-system/carbon) icons (Apache License 2.0). Signal, battery, roaming, network type and data type icons are self-designed.
 - Message, charge, lock and music note (sound modes) icons are based on [Material Icons](https://fonts.google.com/icons?icon.set=Material+Icons), filled style (Apache License 2.0).
-- `scripts/ai_2_svg.jsx` was generated with an artifical intelligence tool (Anthropic Claude).
-- Bitmap fonts are derived from [DejaVu Sans](https://dejavu-fonts.github.io/License.html) (Bitstream Vera based license) and [Noto Sans](https://openfontlicense.org) (SIL Open Font License 1.1), and remain subject to those licenses.
+- `scripts/ai_2_svg.jsx`, `scripts/mukti_font_rename_unused_glyphs.py`, `scripts/sfd_remove_glyphs.py`, `scripts/bdf_pad_glyphs.py` and `scripts/bdf_normalize_xoff.py` were generated with an artifical intelligence tool (Anthropic Claude).
+- Bitmap fonts (Latin) are derived from [DejaVu Sans](https://dejavu-fonts.github.io/License.html) (Bitstream Vera based license, and remains subject to those licenses.
+- Source and Bitmap fonts (Indic->Bengali) are derived from [Mukti](https://github.com/mitradranirban/fonts-mukti), subject to GNU GPL3+FE license.
 - The Carbon and Material derived icons have been modified from their originals. The Apache License 2.0 text is available at <https://www.apache.org/licenses/LICENSE-2.0>.

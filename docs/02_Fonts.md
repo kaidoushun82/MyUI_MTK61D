@@ -1,38 +1,63 @@
 # 02 - Fonts
 
+<div align="center">
+	<img src="images/font_old_to_new.png"/>
+	<br>
+	<img src="images/djvsans_18_sample.png"/>
+	<br>
+	<sub>DejaVu Sans (18px), example of bitmap characters</sub>
+</div>
+
+## Note for bitmap fonts
+
+All bitmap fonts have their X offset adjusted with a script post-export. The FONTBOUNDINGBOX property was also manually adjusted for proper rendering by font engine.
+
 ## Bitmap fonts (Latin)
 
-Bitmap font builds use DejaVu Sans, with Condensed Bold for the small sizes. The exception is the Large font at 240x320, which uses Noto Sans.
+Bitmap font builds use DejaVu Sans, with Condensed Bold for the small sizes.
 
 ### 128x160
 
 | Role | File | Source font |
 |---|---|---|
-| SubLCD | `Material_Tiny_10.bdf` | DejaVu Sans Condensed Bold |
-| Small | `Material_VerySmall_12.bdf` | DejaVu Sans Condensed Bold |
-| Normal | `Material_Small_14.bdf` | DejaVu Sans Condensed Bold |
-| Large | `Material_Normal_18.bdf` | DejaVu Sans Regular |
-| Dialer | `Material_Dialer_30.bdf` | DejaVu Sans Regular |
+| SubLCD | `Latin_DejaVuSansCB_10.bdf` | DejaVu Sans Condensed Bold |
+| Small | `Latin_DejaVuSansCB_12.bdf` | DejaVu Sans Condensed Bold |
+| Normal | `Latin_DejaVuSansCB_14.bdf` | DejaVu Sans Condensed Bold |
+| Large | `Latin_DejaVuSans_18.bdf` | DejaVu Sans Regular |
 
 ### 240x320
 
 | Role | File | Source font |
 |---|---|---|
-| SubLCD | `Material_VerySmall_12.bdf` | DejaVu Sans Condensed Bold |
-| Small | `Material_Small_14.bdf` | DejaVu Sans Condensed Bold |
-| Normal | `Material_Normal_18.bdf` | DejaVu Sans Regular |
-| Large | `Material_Large_22.bdf` | Noto Sans Regular |
-| Dialer | `Material_Dialer_42.bdf` | DejaVu Sans Regular |
+| SubLCD | `Latin_DejaVuSansCB_12.bdf` | DejaVu Sans Condensed Bold |
+| Small | `Latin_DejaVuSansCB_14.bdf` | DejaVu Sans Condensed Bold |
+| Normal | `Latin_DejaVuSans_18.bdf` | DejaVu Sans Regular |
+| Large | `Latin_DejaVuSans_22.bdf` | DejaVu Sans Regular |
 
 The number in each file name is the font size. Some fonts are shared across resolutions: `Material_Normal_18.bdf` is Large at 128x160 and Normal at 240x320.
 
 ## Bitmap Fonts (Indic->Bangla)
 
-Bitmap font builds use Bold variant of Mukti. Original sources available [here](https://github.com/mitradranirban/fonts-mukti).
+Bitmap font builds use Bold variant of Mukti.
 
-A modified version based on multibold.sfd, for which ligature glyphs are assigned their own code value (or added) as per MediaTek's Bengali language render implementation is available [under fonts/Indic folder](./fonts/Indic/Bengali_Mukti_Bold_with_MTK_codepages.sfd).
+A modified version based on [muktibold.sfd](https://github.com/mitradranirban/fonts-mukti/blob/master/muktibold.sfd), for which ligature glyphs are assigned their own code value (or added) as per MediaTek's Bengali language render implementation, have some glyph changes for proper display and is stretched 10% is available [under fonts/Indic folder](./fonts/Indic/Bengali_Mukti_Bold_with_MTK_codepage_stretch_10_mod.sfd).
 
-The implementation in short is as follows:
+The output font is processed twice with two Python scripts: once for height padding, then again for X offsetting.
+
+### 128x160
+
+| Role | File | Source font |
+|---|---|---|
+| SubLCD, Small, Medium | `Indic_Bangla_MuktiBold_14.bdf` | Mukti Bold (Modified) |
+| Large | `Indic_Bangla_MuktiBold_16.bdf` | Mukti Bold (Modified) |
+
+### 240x320
+
+| Role | File | Source font |
+|---|---|---|
+| SubLCD, Small | `Indic_Bangla_MuktiBold_14.bdf` | Mukti Bold (Modified) |
+| Normal | `Indic_Bangla_MuktiBold_20.bdf` | Mukti Bold (Modified) |
+| Large | `Indic_Bangla_MuktiBold_22.bdf` | Mukti Bold (Modified) |
 
 ### Slot layout
 
@@ -60,7 +85,7 @@ The ligature table has 277 entries.
 
 This gave 186 candidates, one glyph per ligature.
 
-### Step 2: Manual work for the rest
+### Step 2: Manual work for the rest (glyphs not present in/modified from default Mukti font)
 
 #### Created (a few listed, combined C+C or half C+C)
 
@@ -121,3 +146,12 @@ These are not used by the Bengali.c Indic language source:
 | `0xeac9`–`0xeace` | `L_X1` to `L_X6` |
 | `0xeaf7`, `0xeaf8` | `L_MAA_CHANDRA_BINDU`, `L_MII_CHANDRA_BINDU` |
 | `0xa416`, `0xa419`, `0xa424`, `0xa426`, `0xa43e`, `0xa43f`, `0xa440`, `0xa445` | `L_BANGLA_SPEC_2, 5, 16, 18, 42, 43, 44, 49` |
+
+#### Modified glyphs
+
+| Characters | Reason |
+| --- | --- |
+| chandra bindu (and characters with it in ligature area) | Stroke size |
+| 0xea12, 0xeaf1 | X offsetting issues |
+| 0x09aa, 0x09b2 | Vowel rendering issues |
+| Vowels | Positioning |
