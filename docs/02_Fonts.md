@@ -40,7 +40,7 @@ The number in each file name is the font size. Some fonts are shared across reso
 
 Bitmap font builds use Bold variant of Mukti.
 
-A modified version based on [muktibold.sfd](https://github.com/mitradranirban/fonts-mukti/blob/master/muktibold.sfd), for which ligature glyphs are assigned their own code value (or added) as per MediaTek's Bengali language render implementation, have some glyph changes for proper display and is stretched 10% is available [under fonts/Indic folder](./fonts/Indic/Bengali_Mukti_Bold_with_MTK_codepage_stretch_10_mod.sfd).
+A modified version based on [muktibold.sfd](https://github.com/mitradranirban/fonts-mukti/blob/master/muktibold.sfd), for which ligature glyphs are assigned their own code value (or added) as per MediaTek's Bengali language render implementation, have some glyph changes for proper display and is stretched 10% is available [under fonts/Indic folder](../fonts/Indic/Bengali_Mukti_Bold_with_MTK_codepage_stretch_10_mod.sfd).
 
 The output font is processed twice with two Python scripts: once for height padding, then again for X offsetting.
 
