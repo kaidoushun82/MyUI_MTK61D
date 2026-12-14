@@ -8,7 +8,7 @@
 	<sub>DejaVu Sans (18px), example of bitmap characters</sub>
 </div>
 
-## Note for bitmap fonts
+## Details
 
 All bitmap fonts have their X offset adjusted with a script post-export. The FONTBOUNDINGBOX property was also manually adjusted for proper rendering by font engine.
 
