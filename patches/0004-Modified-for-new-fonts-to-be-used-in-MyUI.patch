@@ -1,0 +1,83 @@
+diff --git a/vendor/font/MTK/official/project/plutommi/content/src/MainLcd240X320/res_gen_font.cpp b/vendor/font/MTK/official/project/plutommi/content/src/MainLcd240X320/res_gen_font.cpp
+index 371d1ada..eda65244 100644
+--- a/vendor/font/MTK/official/project/plutommi/content/src/MainLcd240X320/res_gen_font.cpp
++++ b/vendor/font/MTK/official/project/plutommi/content/src/MainLcd240X320/res_gen_font.cpp
+@@ -37,7 +37,25 @@ int main(int argc, char* argv[])
+     InitialFontEngine(FONT_DATA_OUTPUT_PATH);
+ 
+ #ifndef __MMI_VECTOR_FONT_SUPPORT__
+-
++//<- 20261212 modify for dejavu+noto latin font
++#if defined(__KSP_MYUI__)
++    AddFont(
++        ("English"), ("*#0044#"), ("en-US"), 
++        FONT_DATA_FILE_PATH(Latin\\Latin_DejaVuSansCB_12.bdf),
++        MCT_SUBLCD_FONT, 0, 0);
++		AddFont(
++        ("English"), ("*#0044#"), ("en-US"), 
++        FONT_DATA_FILE_PATH(Latin\\Latin_DejaVuSansCB_14.bdf),
++        MCT_SMALL_FONT, 0, 0);
++    AddFont(
++        ("English"), ("*#0044#"), ("en-US"), 
++        FONT_DATA_FILE_PATH(Latin\\Latin_DejaVuSans_18.bdf),
++        MCT_MEDIUM_FONT, 0, 0);
++    AddFont(
++        ("English"), ("*#0044#"), ("en-US"), 
++        FONT_DATA_FILE_PATH(Latin\\Latin_DejaVuSans_22.bdf),
++        MCT_LARGE_FONT, 0, 0);
++#else
+ #if defined (__MMI_GUOBI_BDF_FONT__)
+ 		AddFont(
+         ("English"), ("*#0044#"), ("en-US"), 
+@@ -107,7 +125,7 @@ int main(int argc, char* argv[])
+         MCT_SUBLCD_FONT, 0, 0);
+ #endif /*__MMI_FONT_RESOURCE_SLIM__*/
+ #endif
+-    
++
+     /* No sublcd bdf file now, so use small font instead of it temporary. */
+    // AddFont(
+     //    ("English"), ("*#0044#"), ("en-US"), 
+@@ -180,6 +198,8 @@ int main(int argc, char* argv[])
+ #endif /*__MMI_FONT_RESOURCE_SLIM__*/
+ #endif
+ #endif
++#endif
++//->
+     AddFont(
+         ("English"), ("*#0044#"), ("en-US"), 
+         FONT_DATA_FILE_PATH(Dialing\\L_MTK_DiallingFont_27.bdf),
+@@ -545,6 +565,24 @@ int main(int argc, char* argv[])
+ 
+ /* Bengali Language */
+ #if defined(__MMI_LANG_BENGALI__) || defined(__MMI_LANG_ASSAMESE__)
++//<- 20261212 modify for muktibold bangla
++#if defined(__KSP_MYUI__)
++    AddFont(
++        ("Bengali"), ("*#9133#"), ("be-IN"), 
++        FONT_DATA_FILE_PATH(Bengali\\Indic_Bangla_MuktiBold_14.bdf),
++        MCT_SMALL_FONT | MCT_SUBLCD_FONT | MCT_VIRTUAL_KEYBOARD_FONT, 
++         0, 1);
++    AddFont(
++        ("Bengali"), ("*#9133#"), ("be-IN"), 
++        FONT_DATA_FILE_PATH(Bengali\\Indic_Bangla_MuktiBold_20.bdf),
++        MCT_MEDIUM_FONT, 
++         0, 1);
++    AddFont(
++        ("Bengali"), ("*#9133#"), ("be-IN"), 
++        FONT_DATA_FILE_PATH(Bengali\\Indic_Bangla_MuktiBold_24.bdf),
++        MCT_LARGE_FONT, 
++         0, 1);
++#else
+     AddFont(
+         ("Bengali"), ("*#9133#"), ("be-IN"), 
+         FONT_DATA_FILE_PATH(Bengali\\Bengali_14x14p_v28b3.bdf),
+@@ -560,6 +598,8 @@ int main(int argc, char* argv[])
+         FONT_DATA_FILE_PATH(Bengali\\Bengali_22x22p_v28b3.bdf),
+         MCT_LARGE_FONT, 
+          0, 1);
++#endif
++//->
+     AddFont(
+         ("Bengali"), ("*#9133#"), ("be-IN"), 
+         FONT_DATA_FILE_PATH(Dialing\\L_MTK_DiallingFont_27.bdf),
