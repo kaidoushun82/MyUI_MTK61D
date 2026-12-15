@@ -51,10 +51,10 @@ Full sample tree is not provided due to NDA reasons.
 - Status icons for single and dual SIM, integrated and tested in the MMI
 - Status bar fixes: missing SIM icons, low battery blinking, edge spacing
 - Latin and Indic bitmap fonts selection for 128x160 and 240x320
+- New color scheme and list selection colors
 
 **Planned**
 - Idle screen: large time with a small right-aligned date
-- New color scheme and list selection colors
 - Transparent title bar for wallpaper selection
 - New mainmenu icon base and flat menu item icons
 - Flat scrollbar
